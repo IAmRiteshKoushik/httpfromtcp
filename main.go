@@ -25,13 +25,17 @@ func main() {
 
 func getLinesChannel(f io.ReadCloser) <-chan string {
 	lines := make(chan string)
+
+	// This is an async function and the return happens before this function
+	// is done processing all the text available in the text file. It keeps
+	// processing and sending it back to the channel
 	go func() {
 		defer f.Close()
 		defer close(lines)
 
 		currentLinesContent := ""
 		for {
-			b := make([]byte, 8, 8)
+			b := make([]byte, 8)
 			n, err := f.Read(b)
 			if err != nil {
 				if currentLinesContent != "" {
@@ -52,5 +56,6 @@ func getLinesChannel(f io.ReadCloser) <-chan string {
 			currentLinesContent += parts[len(parts)-1]
 		}
 	}()
+
 	return lines
 }
